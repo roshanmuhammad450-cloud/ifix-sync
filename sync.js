@@ -9,7 +9,7 @@ const clean=(o,skip)=>{const r={};Object.keys(o).sort().forEach(k=>{if(k!==skip)
 function flat(){const m={};let n=0;const put=(o,k,p,skip)=>{if(o.ord===undefined)o.ord=Date.now()+(n++)/1000;obj[o.id]=o;m[o.id]={k,p,j:JSON.stringify(clean(o,skip))}};
  window.S.customers.forEach(c=>{put(c,'c','','groups');c.groups.forEach(g=>{put(g,'g',c.id,'items');g.items.forEach(i=>put(i,'i',g.id))})});return m}
 let keep=false;
-window.save=()=>{const m=flat();for(const id in m){const a=last[id];if(!a||a.j!==m[id].j||a.p!==m[id].p)F.setDoc(ref('ifix',id),m[id]).catch(err)}
+window.save=()=>{window.caps();const m=flat();for(const id in m){const a=last[id];if(!a||a.j!==m[id].j||a.p!==m[id].p)F.setDoc(ref('ifix',id),m[id]).catch(err)}
  if(!keep)for(const id in last)if(!m[id])F.deleteDoc(ref('ifix',id)).catch(err);
  last=keep?{...last,...m}:m};
 function build(){const all=Object.entries(last).map(([id,d])=>{const o=obj[id]||(obj[id]={}),v=JSON.parse(d.j);
