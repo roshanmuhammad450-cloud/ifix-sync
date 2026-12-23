@@ -93,7 +93,7 @@ function fc(id){for(var i=0;i<S.customers.length;i++)if(S.customers[i].id==id)re
 function fg(c,id){for(var i=0;i<c.groups.length;i++)if(c.groups[i].id==id)return c.groups[i];return null}
 function fi(g,id){for(var i=0;i<g.items.length;i++)if(g.items[i].id==id)return g.items[i];return null}
 function all(c){var a=[];c.groups.forEach(function(g){a=a.concat(g.items)});return a}
-function st(a){var o=0,n=0;a.forEach(function(i){if(i.s=='ok')o++;else if(i.s=='no')n++});return{ok:o,no:n,all:a.length,pen:a.length-o-n}}
+function st(a){var o=0,n=0,t=0;a.forEach(function(i){var q=qn(i);t+=q;if(i.s=='ok')o+=q;else if(i.s=='no')n+=q});return{ok:o,no:n,all:t,pen:t-o-n}}
 function lbl(k,t){return armed===k?'Tap again':t}
 function conf(k,fn){if(armed===k){armed=null;fn();save();render();return}armed=k;render();setTimeout(function(){if(armed===k){armed=null;render()}},3000)}
 function vis(i,g){var f=view.f;if(f!='all'&&!(f=='pen'?!i.s:i.s==f))return false;var q=view.q.toLowerCase();if(q&&(i.n+' '+i.q+' '+i.t+' '+g.name).toLowerCase().indexOf(q)<0)return false;return true}
@@ -220,11 +220,12 @@ function findList(){var q=(view.mq||'').trim().toLowerCase(),h='';if(!q)return'<
  return h||'<div class="empty">Not found.</div>'}
 function find(){return'<input class="srch" placeholder="Model name" value="'+esc(view.mq||'')+'" oninput="view.mq=this.value;$(\'fl\').innerHTML=findList()"><div id="fl">'+findList()+'</div>'}
 var SER=/^(IPHONE|IP|NOTE|NOVA|REALME|REDMI|RENO|MATE|PIXEL|PIX|HOT|SPARK|CAMON|SMART|POVA|HONOR|HON|POCO|MI|EDGE|PAD|TAB|MATEPAD|PLAY|FIND|NORD|ONEPLUS|FOLD|FLIP|WATCH)$/i;
-var PART=/\b(LCD|BATTERY|BOARD|DISPLAY|GLASS|FRAME|CAMERA|FLEX|COVER|TOUCH|OLED|SPEAKER)\b/i;
+var PART=/\b(LCD|BATTERY|BOARD|DISPLAY|GLASS|FRAME|CAMERA|FLEX|COVER|TOUCH|OLED|SPEAKER|CAM|STRIP|RINGER)\b/i;
+var SUF=/^(MAX|PRO|PLUS|ULTRA|MINI|XS|XR|X)$/i;
 function qsplit(t){var l=t.replace(/[\s.,;]+$/,''),m,w;
  if((m=l.match(/^(.*?\S)(?:\s+[-\u2013]|\s*[=:])\s*([1-9]\d{0,2})\s*(?:pcs?|nos?)?$/i))||(m=l.match(/^(.*?\S)\s*[(\[]\s*([1-9]\d{0,2})\s*(?:pcs?|nos?)?\.?\s*[)\]]$/i))||(m=l.match(/^(.*?\S)\s+([1-9]\d{0,2})\s*(?:pcs?|nos?)$/i))||(m=l.match(/^(.*?\S)\s+[\u00d7*]\s*([1-9]\d?)$/)))return{n:m[1],q:m[2]};
  if((m=l.match(/^(.*?\S)\s+x([1-9]\d?)$/i))&&PART.test(m[1]))return{n:m[1],q:m[2]};
- if((m=l.match(/^(.*\S)\s+([1-9]\d?)$/))){w=m[1].split(/\s+/).pop();if(!SER.test(w)&&!(m[2].length==2&&/^[A-Z]$/i.test(w)))return{n:m[1],q:m[2]}}
+ if((m=l.match(/^(.*\S)\s+([1-9]\d?)$/))){w=m[1].split(/\s+/).pop();if(!SER.test(w)&&(/\d/.test(m[1])||(m[2].length==1&&(PART.test(w)||SUF.test(w)))))return{n:m[1],q:m[2]}}
  return{n:t,q:'1'}}
 function parseBulk(t){return t.split('\n').map(function(l){return l.replace(/^\s*\d+[.)]\s+/,'').trim()}).filter(Boolean).map(qsplit)}
 function fixList(g){return g.items.filter(function(i){return!i.sent&&qsplit(i.n).n!==i.n})}
